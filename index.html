@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Volume Bangun Ruang</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kalkulator Volume</h1>
+            <p class="subtitle">Hitung volume bangun ruang dengan mudah</p>
+        </header>
+
+        <div class="calculator-card">
+            <div class="shape-selector">
+                <label for="shape">Pilih Bangun Ruang:</label>
+                <select id="shape" onchange="updateForm()">
+                    <option value="">-- Pilih Bentuk --</option>
+                    <option value="balok">Balok</option>
+                    <option value="tabung">Tabung</option>
+                    <option value="bola">Bola</option>
+                    <option value="prisma">Prisma Segitiga</option>
+                    <option value="kerucut">Kerucut</option>
+                </select>
+            </div>
+
+            <div id="input-form" class="input-section">
+                <!-- Form inputs akan muncul di sini -->
+            </div>
+
+            <button id="calculate-btn" onclick="calculateVolume()" style="display: none;">
+                Hitung Volume
+            </button>
+
+            <div id="result" class="result-section"></div>
+        </div>
+
+        <div class="formulas">
+            <h3>Rumus Volume:</h3>
+            <div class="formula-grid">
+                <div class="formula-item">
+                    <strong>Balok</strong>
+                    <p>V = Panjang × Lebar × Tinggi</p>
+                </div>
+                <div class="formula-item">
+                    <strong>Tabung</strong>
+                    <p>V = 3.14 × Jari-jari² × Tinggi</p>
+                </div>
+                <div class="formula-item">
+                    <strong>Bola</strong>
+                    <p>V = 3.14 × Jari-jari³</p>
+                </div>
+                <div class="formula-item">
+                    <strong>Prisma Segitiga</strong>
+                    <p>V = 0.5 × Tinggi Alas × Panjang Alas × Tinggi Prisma</p>
+                </div>
+                <div class="formula-item">
+                    <strong>Kerucut</strong>
+                    <p>V = 1/3 × 3.14 × Jari-jari Alas² × Tinggi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateForm() {
+            const shape = document.getElementById('shape').value;
+            const inputForm = document.getElementById('input-form');
+            const calcBtn = document.getElementById('calculate-btn');
+            const result = document.getElementById('result');
+            
+            result.innerHTML = '';
+            
+            if (!shape) {
+                inputForm.innerHTML = '';
+                calcBtn.style.display = 'none';
+                return;
+            }
+            
+            calcBtn.style.display = 'block';
+            
+            let formHTML = '';
+            
+            switch(shape) {
+                case 'balok':
+                    formHTML = `
+                        <div class="input-group">
+                            <label for="panjang">Panjang (cm):</label>
+                            <input type="number" id="panjang" placeholder="Masukkan panjang" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="lebar">Lebar (cm):</label>
+                            <input type="number" id="lebar" placeholder="Masukkan lebar" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="tinggi">Tinggi (cm):</label>
+                            <input type="number" id="tinggi" placeholder="Masukkan tinggi" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+                case 'tabung':
+                    formHTML = `
+                        <div class="input-group">
+                            <label for="jari">Jari-jari (cm):</label>
+                            <input type="number" id="jari" placeholder="Masukkan jari-jari" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="tinggi">Tinggi (cm):</label>
+                            <input type="number" id="tinggi" placeholder="Masukkan tinggi" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+                case 'bola':
+                    formHTML = `
+                        <div class="input-group">
+                            <label for="jari">Jari-jari (cm):</label>
+                            <input type="number" id="jari" placeholder="Masukkan jari-jari" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+                case 'prisma':
+                    formHTML = `
+                        <div class="input-group">
+                            <label for="tinggiAlas">Tinggi Alas (cm):</label>
+                            <input type="number" id="tinggiAlas" placeholder="Tinggi segitiga alas" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="panjangAlas">Panjang Alas (cm):</label>
+                            <input type="number" id="panjangAlas" placeholder="Panjang alas segitiga" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="tinggiPrisma">Tinggi Prisma (cm):</label>
+                            <input type="number" id="tinggiPrisma" placeholder="Tinggi prisma" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+                case 'kerucut':
+                    formHTML = `
+                        <div class="input-group">
+                            <label for="jariAlas">Jari-jari Alas (cm):</label>
+                            <input type="number" id="jariAlas" placeholder="Masukkan jari-jari" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="tinggi">Tinggi (cm):</label>
+                            <input type="number" id="tinggi" placeholder="Masukkan tinggi" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+            }
+            
+            inputForm.innerHTML = formHTML;
+        }
+        
+        function calculateVolume() {
+            const shape = document.getElementById('shape').value;
+            const result = document.getElementById('result');
+            let volume = 0;
+            let formula = '';
+            
+            try {
+                switch(shape) {
+                    case 'balok':
+                        const p = parseFloat(document.getElementById('panjang').value);
+                        const l = parseFloat(document.getElementById('lebar').value);
+                        const t = parseFloat(document.getElementById('tinggi').value);
+                        
+                        if (!p || !l || !t) throw new Error('Lengkapi semua input!');
+                        
+                        volume = p * l * t;
+                        formula = `${p} × ${l} × ${t}`;
+                        break;
+                        
+                    case 'tabung':
+                        const r = parseFloat(document.getElementById('jari').value);
+                        const h = parseFloat(document.getElementById('tinggi').value);
+                        
+                        if (!r || !h) throw new Error('Lengkapi semua input!');
+                        
+                        volume = 3.14 * r * r * h;
+                        formula = `3.14 × ${r}² × ${h}`;
+                        break;
+                        
+                    case 'bola':
+                        const rb = parseFloat(document.getElementById('jari').value);
+                        
+                        if (!rb) throw new Error('Lengkapi semua input!');
+                        
+                        volume = 3.14 * rb * rb * rb;
+                        formula = `3.14 × ${rb}³`;
+                        break;
+                        
+                    case 'prisma':
+                        const ta = parseFloat(document.getElementById('tinggiAlas').value);
+                        const pa = parseFloat(document.getElementById('panjangAlas').value);
+                        const tp = parseFloat(document.getElementById('tinggiPrisma').value);
+                        
+                        if (!ta || !pa || !tp) throw new Error('Lengkapi semua input!');
+                        
+                        volume = 0.5 * ta * pa * tp;
+                        formula = `0.5 × ${ta} × ${pa} × ${tp}`;
+                        break;
+                        
+                    case 'kerucut':
+                        const ra = parseFloat(document.getElementById('jariAlas').value);
+                        const tk = parseFloat(document.getElementById('tinggi').value);
+                        
+                        if (!ra || !tk) throw new Error('Lengkapi semua input!');
+                        
+                        volume = (1/3) * 3.14 * ra * ra * tk;
+                        formula = `1/3 × 3.14 × ${ra}² × ${tk}`;
+                        break;
+                }
+                
+                result.innerHTML = `
+                    <div class="success">
+                        <h3>Hasil Perhitungan</h3>
+                        <p class="formula-used">Rumus: ${formula}</p>
+                        <p class="volume-result">Volume = <strong>${volume.toFixed(2)} cm³</strong></p>
+                    </div>
+                `;
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <p>⚠️ ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
